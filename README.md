@@ -52,9 +52,20 @@ To learn more, please check out the [documentation](https://typesetter.io). This
 
 ## Development
 
-Requires PHP 8.4 or newer, Composer, and [hadolint](https://github.com/hadolint/hadolint). `make act` additionally needs Docker and [act](https://nektosact.com). On macOS, `brew install php composer hadolint act`.
+Requires PHP 8.4 or newer, Composer, make, [hadolint](https://github.com/hadolint/hadolint), and [zizmor](https://docs.zizmor.sh). `make ci-workflow` additionally needs Docker and [act](https://nektosact.com). On macOS, `brew install php composer hadolint zizmor act`.
 
 Run `make` to list the available targets.
+
+```sh
+make install       # install dependencies
+make ci            # every check: lint-github, lint-docker, lint-php, analyze, test
+make lint-fix      # apply the PHP code style fixes
+make test-php tests/Feature
+make test-php -- --filter=testSuccessDefaultValues
+make ci-workflow   # the GitHub CI workflow in Docker; PHP_VERSION=8.4 limits the tests job to its 8.4 cells
+```
+
+Put dash flags after `--`, as in the last `test-php` example. Without it, make takes the flag as its own.
 
 `docker build -t typesetter-cli .` builds the Docker image.
 

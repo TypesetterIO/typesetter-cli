@@ -3,7 +3,6 @@
          xsi:noNamespaceSchemaLocation="./vendor/phpunit/phpunit/phpunit.xsd"
          bootstrap="vendor/autoload.php"
          cacheDirectory=".phpunit.cache"
-         colors="true"
          stopOnFailure="true"
          displayDetailsOnAllIssues="true"
          failOnDeprecation="true"
