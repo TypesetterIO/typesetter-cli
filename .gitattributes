@@ -11,4 +11,4 @@
 /.editorconfig      export-ignore
 /Dockerfile         export-ignore
 /.dockerignore      export-ignore
-/box.json           export-ignore
+/CLAUDE.md          export-ignore

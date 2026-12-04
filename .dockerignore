@@ -8,3 +8,5 @@ coverage
 .vscode
 .php-cs-fixer.cache
 .phpunit.cache
+CLAUDE.md
+Makefile
