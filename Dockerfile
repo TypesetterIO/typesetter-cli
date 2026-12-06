@@ -1,6 +1,6 @@
-FROM composer:2.11.1 AS composer
+FROM composer:2.11.3 AS composer
 
-FROM php:8.5.13-cli-alpine3.24
+FROM php:8.6.0-cli-alpine3.24
 
 LABEL org.opencontainers.image.source=https://github.com/TypesetterIO/typesetter-cli
 LABEL org.opencontainers.image.description="TypesetterIO creates PDFs from Markdown in a snap!"
