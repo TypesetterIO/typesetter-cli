@@ -1,4 +1,4 @@
-FROM composer:2.11.2 AS composer
+FROM composer:2.11.3 AS composer
 
 FROM php:8.5.13-cli-alpine3.24
 
