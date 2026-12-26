@@ -8,6 +8,8 @@ LABEL org.opencontainers.image.licenses=MIT
 
 WORKDIR /app
 
+# DL3018: Alpine removes old package versions from its repositories, so a pinned version stops building.
+# SC2086: $PHPIZE_DEPS is a list and has to split into words.
 # hadolint ignore=DL3018,SC2086
 RUN apk add --no-cache \
         freetype \
@@ -18,6 +20,7 @@ RUN apk add --no-cache \
         freetype-dev \
         libpng-dev \
         libjpeg-turbo-dev \
+    # docker-php-ext-install must immediately follow docker-php-ext-configure.
     && docker-php-ext-configure gd --with-freetype --with-jpeg \
     && docker-php-ext-install gd \
     && apk del .build-deps \

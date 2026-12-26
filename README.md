@@ -52,20 +52,23 @@ To learn more, please check out the [documentation](https://typesetter.io). This
 
 ## Development
 
-Requires PHP 8.4 or newer, Composer, `make`, and Docker with Docker Compose. `make ci-workflow` additionally needs [act](https://nektosact.com). On macOS, `brew install php composer act`.
+Requires PHP 8.4 or newer, Composer, `make`, and Docker with Docker Compose. On macOS, `brew install php composer`.
 
 Run `make` to list the available targets.
 
 ```sh
 make install       # install dependencies
-make ci            # every check: lint-github, lint-docker, lint-php, analyze, test
+make ci            # every check: lint-github, lint-docker, lint-composer, code style, PHPStan, tests
 make lint-fix      # apply the PHP code style fixes
 make test-php tests/Feature
-make test-php -- --filter=testSuccessDefaultValues
-make ci-workflow   # the GitHub CI workflow in Docker; PHP_VERSION=8.4 limits the tests job to its 8.4 cells
+make test-php ARGS="tests/Feature --filter=testSuccessDefaultValues"
 ```
 
-Put dash flags after `--`, as in the last `test-php` example. Without it, make takes the flag as its own.
+Passing arguments to `test-php`:
+
+1. No flags: type the words as they are. `make test-php tests/Feature`
+2. Any flag: put every argument in `ARGS="..."`. A word containing `=` or `$` and a value containing spaces go in `ARGS` too, with single quotes around the value that has the spaces. `make test-php ARGS="tests/Feature --filter=testSuccessDefaultValues"`
+3. A command run often gets its own target: `make coverage`.
 
 `docker build -t typesetter-cli .` builds the Docker image.
 

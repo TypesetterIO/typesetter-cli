@@ -8,24 +8,23 @@ Run every project command through `make`. `make help` lists the targets. A comma
 
 ```sh
 make install                  # composer install
-make ci                       # zizmor, hadolint, PHP CS Fixer check, PHPStan, PHPUnit, in order
-make lint                     # lint-github (zizmor), lint-docker (hadolint), lint-php (PHP CS Fixer check)
+make ci                       # lint-github, lint-docker, lint-composer, then the composer ci script (PHP CS Fixer check, PHPStan, PHPUnit)
+make lint                     # lint-github (zizmor), lint-docker (hadolint), lint-composer (composer validate and audit), lint-php (PHP CS Fixer check)
 make lint-fix                 # PHP CS Fixer rewrites files
 make analyze                  # PHPStan
 make test                     # test-php with no arguments
 make test-php tests/Feature/InitCommandTest.php
-make test-php -- --filter=testSuccessDefaultValues
+make test-php ARGS="--filter=testSuccessDefaultValues"
 make coverage                 # HTML report with path coverage in coverage/, needs Xdebug
-make ci-workflow PHP_VERSION=8.4   # the CI workflow in Docker via act; PHP_VERSION limits the tests job to that version's cells
 ```
 
-Run `make ci` once, when a task is done. It does not run CI's `composer validate --strict` or `composer audit`. `make lint-github` and `make lint-docker` run zizmor and hadolint from the images pinned in `.tools/compose.yaml`, so they need Docker. zizmor runs offline unless `GH_TOKEN` is set.
+Run `make ci` once, when a task is done. `make lint-github` and `make lint-docker` run zizmor and hadolint from the images pinned in `.tools/compose.yaml`, so they need Docker. zizmor runs offline unless `GH_TOKEN` is set. `make lint-composer` needs the network for `composer audit`. `make install` runs Composer with `-q`, which hides why an install failed: run `composer install` to see it.
 
 Passing arguments to `test-php`:
 
-- Dash flags go after `--`: `make test-php -- --filter=testFoo`. Without it, make takes the flag as its own.
-- A value with spaces, or a word with `=` that does not start with `--`, needs `ARGS="..."`, which wins over positional words: `make test-php ARGS="-d memory_limit=512M"`.
-- A `--flag=value` word goes after `--` and is moved to the end of the argument list.
+1. No flags: type the words as they are. `make test-php tests/Feature/InitCommandTest.php`
+2. Any flag: put every argument in `ARGS="..."`. A word containing `=` or `$` and a value containing spaces go in `ARGS` too, with single quotes around the value that has the spaces. `make test-php ARGS="tests/Feature/InitCommandTest.php --filter=testFoo"`
+3. A command run often gets its own target: `make coverage`.
 
 Run the app: `php typesetter init`, `php typesetter generate [--config=config.php] [--output=file.pdf]`. Both write into the current directory.
 
@@ -36,7 +35,7 @@ CI (`.github/workflows/ci.yml`): `qa` on PHP 8.5 with highest dependencies runs 
 - PHP `^8.4`; `config.platform.php` is pinned to 8.4.1. Laravel Zero 13 (`laravel-zero/framework` and `laravel-zero/foundation`) is the source of every `Illuminate\` class.
 - `declare(strict_types=1)` everywhere. PHP CS Fixer: PER-CS plus `declare_strict_types` and `no_unused_imports`, over `app`, `bootstrap`, `config`, `tests`, and `.php-cs-fixer.php`. The `typesetter` entry script is outside the finder.
 - PHPStan level 10 with Larastan over `app` and `tests`, no baseline. `tests/stubs/InteractsWithConsole.stub` types `artisan()`. A finding for a state no real environment reaches gets an inline suppression with the identifier and a reason, never a guard: `// @phpstan-ignore argument.type (the stub ships with the application)`. No bare ignores.
-- PHPUnit 13 is strict (`stopOnFailure`, `failOn*` for warnings, notices, deprecations, PHPUnit deprecations, risky, `beStrictAboutOutputDuringTests`). Only deprecations raised from `app` count.
+- PHPUnit 13 is strict (`stopOnFailure`, `stopOnError`, `failOn*` for warnings, notices, deprecations, PHPUnit deprecations, risky, `beStrictAboutOutputDuringTests`). Only deprecations raised from `app` count.
 - Tests cover this project's code, not vendor or library behavior.
 - `CHANGELOG.md`: Keep a Changelog, no dates on version headings (`## [1.0.0]`). A user-visible change goes under `Unreleased` above `1.0.0`.
 
@@ -58,7 +57,7 @@ Two commands in `app/Commands/`, auto-discovered through `config/commands.php`:
 - Packagist. `.gitattributes` `export-ignore` keeps tests, tooling config, `.tools`, `Makefile`, `CLAUDE.md`, and `Dockerfile` out of the dist archive.
 - Docker (`Dockerfile`): a `php:8.5` CLI Alpine image pinned to a patch release, with gd and `memory_limit=-1`, `composer install --no-dev` from the lock through a bind-mounted Composer binary, user `typesetter` (uid 1000), workdir `/runtime`, entrypoint `php /app/typesetter`. The `VERSION` build arg becomes `COMPOSER_ROOT_VERSION`, which is what `--version` reports.
 - `.github/workflows/docker.yml` builds amd64 and arm64 to `ghcr.io/typesetterio/typesetter-cli` with a provenance attestation. A pushed semver tag publishes `<version>`, `<major>.<minor>`, `latest`, and `sha-<short>` with `VERSION` set to the tag; a manual dispatch from a branch publishes `sha-<short>` with `VERSION` `dev-<branch>`.
-- Dependabot updates Composer, GitHub Actions, Docker, and the `.tools/compose.yaml` images weekly, grouped, with a 3 day cooldown, and `config.policy.cooldown` in `composer.json` holds `composer update` to the same 3 days. Actions are pinned to commit SHAs.
+- Dependabot updates Composer, GitHub Actions, Docker, and the `.tools/compose.yaml` images weekly, grouped. Dependency updates have a 3 day cooldown, set in `config.policy.cooldown.period` in `composer.json`, `default-days` in `.github/dependabot.yml`, and `days` in `.github/zizmor.yml`. A change to one means changing all three. Actions are pinned to commit SHAs.
 
 ## Tests
 

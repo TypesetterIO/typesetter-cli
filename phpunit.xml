@@ -4,6 +4,7 @@
          bootstrap="vendor/autoload.php"
          cacheDirectory=".phpunit.cache"
          stopOnFailure="true"
+         stopOnError="true"
          displayDetailsOnAllIssues="true"
          failOnDeprecation="true"
          failOnPhpunitDeprecation="true"
