@@ -52,7 +52,7 @@ To learn more, please check out the [documentation](https://typesetter.io). This
 
 ## Development
 
-Requires PHP 8.4 or newer, Composer, make, [hadolint](https://github.com/hadolint/hadolint), and [zizmor](https://docs.zizmor.sh). `make ci-workflow` additionally needs Docker and [act](https://nektosact.com). On macOS, `brew install php composer hadolint zizmor act`.
+Requires PHP 8.4 or newer, Composer, `make`, and Docker with Docker Compose. `make ci-workflow` additionally needs [act](https://nektosact.com). On macOS, `brew install php composer act`.
 
 Run `make` to list the available targets.
 

@@ -26,20 +26,16 @@ jobs:
         with:
           persist-credentials: false
 
-      # act's runner image has no Python, which zizmor-action needs. Locally,
-      # make lint-github runs zizmor instead.
       - name: zizmor
-        if: ${{ !env.ACT }}
-        uses: zizmorcore/zizmor-action@1b4550e929643b8b26a62303c6bd64814271a4f1 # v0.9.2
-        with:
-          advanced-security: false
-          annotations: true
+        run: docker compose --progress quiet -f .tools/compose.yaml run --rm zizmor --quiet --format=github .
+        env:
+          GH_TOKEN: ${{ github.token }}
 
       - name: Hadolint
-        uses: hadolint/hadolint-action@06be81baf89a55ffd0e24b8f04a4185738dd3387 # v3.5.0
+        run: docker compose --progress quiet -f .tools/compose.yaml run --rm hadolint --no-color Dockerfile
 
       - name: Setup PHP 8.5
-        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
         with:
           php-version: '8.5'
           extensions: gd
@@ -85,7 +81,7 @@ jobs:
           persist-credentials: false
 
       - name: Setup PHP ${{ matrix.php }}
-        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
         with:
           php-version: ${{ matrix.php }}
           extensions: gd

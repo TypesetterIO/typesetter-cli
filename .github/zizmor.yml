@@ -1,0 +1,5 @@
+rules:
+  dependabot-cooldown:
+    config:
+      # The lowest default-days in dependabot.yml. The zizmor default is 7.
+      days: 3

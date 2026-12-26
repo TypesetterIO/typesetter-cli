@@ -37,33 +37,27 @@
         }
     },
     "scripts": {
-        "zizmor": "zizmor --quiet .",
         "phpcs": "php-cs-fixer check --show-progress=none",
         "phpcs-fix": "php-cs-fixer fix --show-progress=none",
         "phpstan": "phpstan",
-        "hadolint": "hadolint Dockerfile",
         "test": "phpunit",
         "coverage": [
             "@putenv XDEBUG_MODE=coverage",
             "phpunit --coverage-html coverage --path-coverage"
         ],
         "ci": [
-            "@zizmor",
-            "@hadolint",
             "@phpcs",
             "@phpstan",
             "@test"
         ]
     },
     "scripts-descriptions": {
-        "zizmor": "Audit the GitHub Actions workflows with zizmor",
         "phpcs": "Check coding standard with PHP CS Fixer",
         "phpcs-fix": "Fix coding standard with PHP CS Fixer",
         "phpstan": "Run PHPStan",
-        "hadolint": "Lint the Dockerfile with hadolint",
         "test": "Run the PHPUnit tests",
         "coverage": "Write an HTML coverage report",
-        "ci": "Run all CI tests"
+        "ci": "Run the coding standard check, PHPStan, and the tests"
     },
     "config": {
         "preferred-install": "dist",
@@ -71,6 +65,11 @@
         "optimize-autoloader": true,
         "platform": {
             "php": "8.4.1"
+        },
+        "policy": {
+            "cooldown": {
+                "period": "3 days"
+            }
         }
     },
     "minimum-stability": "stable",

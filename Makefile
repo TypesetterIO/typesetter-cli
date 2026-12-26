@@ -80,11 +80,11 @@ lint: lint-github lint-docker lint-php ## Every style and lint check, changing n
 
 .PHONY: lint-github
 lint-github: ## Audit the GitHub Actions workflows and Dependabot config
-	$(COMPOSER) zizmor
+	docker compose --progress quiet -f .tools/compose.yaml run --rm zizmor --quiet .
 
 .PHONY: lint-docker
 lint-docker: ## Lint the Dockerfile
-	$(COMPOSER) hadolint
+	docker compose --progress quiet -f .tools/compose.yaml run --rm hadolint --no-color Dockerfile
 
 .PHONY: lint-php
 lint-php: ## Check the PHP code style, changing no files

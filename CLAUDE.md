@@ -19,7 +19,7 @@ make coverage                 # HTML report with path coverage in coverage/, nee
 make ci-workflow PHP_VERSION=8.4   # the CI workflow in Docker via act; PHP_VERSION limits the tests job to that version's cells
 ```
 
-Run `make ci` once, when a task is done. It needs zizmor and hadolint installed locally, and it does not run CI's `composer validate --strict` or `composer audit`.
+Run `make ci` once, when a task is done. It does not run CI's `composer validate --strict` or `composer audit`. `make lint-github` and `make lint-docker` run zizmor and hadolint from the images pinned in `.tools/compose.yaml`, so they need Docker. zizmor runs offline unless `GH_TOKEN` is set.
 
 Passing arguments to `test-php`:
 
@@ -29,7 +29,7 @@ Passing arguments to `test-php`:
 
 Run the app: `php typesetter init`, `php typesetter generate [--config=config.php] [--output=file.pdf]`. Both write into the current directory.
 
-CI (`.github/workflows/ci.yml`): `qa` on PHP 8.5 with highest dependencies runs zizmor (skipped under act, whose image has no Python), hadolint, `composer validate --strict`, `composer audit`, phpcs, phpstan; `tests` runs PHPUnit on 8.4 and 8.5 with highest dependencies, 8.4 with lowest, and 8.5 with locked. `composer.lock` is committed and is what the Docker image installs; code must also work at the lower bounds in `composer.json`.
+CI (`.github/workflows/ci.yml`): `qa` on PHP 8.5 with highest dependencies runs zizmor, hadolint, `composer validate --strict`, `composer audit`, phpcs, phpstan; `tests` runs PHPUnit on 8.4 and 8.5 with highest dependencies, 8.4 with lowest, and 8.5 with locked. `composer.lock` is committed and is what the Docker image installs; code must also work at the lower bounds in `composer.json`.
 
 ## Conventions
 
@@ -55,10 +55,10 @@ Two commands in `app/Commands/`, auto-discovered through `config/commands.php`:
 
 **Distribution:**
 
-- Packagist. `.gitattributes` `export-ignore` keeps tests, tooling config, `Makefile`, `CLAUDE.md`, and `Dockerfile` out of the dist archive.
+- Packagist. `.gitattributes` `export-ignore` keeps tests, tooling config, `.tools`, `Makefile`, `CLAUDE.md`, and `Dockerfile` out of the dist archive.
 - Docker (`Dockerfile`): a `php:8.5` CLI Alpine image pinned to a patch release, with gd and `memory_limit=-1`, `composer install --no-dev` from the lock through a bind-mounted Composer binary, user `typesetter` (uid 1000), workdir `/runtime`, entrypoint `php /app/typesetter`. The `VERSION` build arg becomes `COMPOSER_ROOT_VERSION`, which is what `--version` reports.
 - `.github/workflows/docker.yml` builds amd64 and arm64 to `ghcr.io/typesetterio/typesetter-cli` with a provenance attestation. A pushed semver tag publishes `<version>`, `<major>.<minor>`, `latest`, and `sha-<short>` with `VERSION` set to the tag; a manual dispatch from a branch publishes `sha-<short>` with `VERSION` `dev-<branch>`.
-- Dependabot updates Composer, GitHub Actions, and Docker weekly, grouped, with a 7 day cooldown. Actions are pinned to commit SHAs.
+- Dependabot updates Composer, GitHub Actions, Docker, and the `.tools/compose.yaml` images weekly, grouped, with a 3 day cooldown, and `config.policy.cooldown` in `composer.json` holds `composer update` to the same 3 days. Actions are pinned to commit SHAs.
 
 ## Tests
 
