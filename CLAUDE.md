@@ -8,8 +8,8 @@ Run every project command through `make`. `make help` lists the targets. A comma
 
 ```sh
 make install                  # composer install
-make ci                       # lint-github, lint-docker, lint-composer, then the composer ci script (PHP CS Fixer check, PHPStan, PHPUnit)
-make lint                     # lint-github (zizmor), lint-docker (hadolint), lint-composer (composer validate and audit), lint-php (PHP CS Fixer check)
+make ci                       # lint-github, lint-composer, then the composer ci script (PHP CS Fixer check, PHPStan, PHPUnit)
+make lint                     # lint-github (zizmor), lint-composer (composer validate and audit), lint-php (PHP CS Fixer check)
 make lint-fix                 # PHP CS Fixer rewrites files
 make analyze                  # PHPStan
 make test                     # test-php with no arguments
@@ -18,7 +18,7 @@ make test-php ARGS="--filter=testSuccessDefaultValues"
 make coverage                 # HTML report with path coverage in coverage/, needs Xdebug
 ```
 
-Run `make ci` once, when a task is done. `make lint-github` and `make lint-docker` run zizmor and hadolint from the images pinned in `.tools/compose.yaml`, so they need Docker. zizmor runs offline unless `GH_TOKEN` is set. `make lint-composer` needs the network for `composer audit`. `make install` runs Composer with `-q`, which hides why an install failed: run `composer install` to see it.
+Run `make ci` once, when a task is done. `make lint-github` runs zizmor from the image pinned in `.tools/compose.yaml`, so it needs Docker. zizmor runs offline unless `GH_TOKEN` is set. `make lint-composer` needs the network for `composer audit`. `make install` runs Composer with `-q`, which hides why an install failed: run `composer install` to see it.
 
 Passing arguments to `test-php`:
 
@@ -28,7 +28,7 @@ Passing arguments to `test-php`:
 
 Run the app: `php typesetter init`, `php typesetter generate [--config=config.php] [--output=file.pdf]`. Both write into the current directory.
 
-CI (`.github/workflows/ci.yml`): `qa` on PHP 8.5 with highest dependencies runs zizmor, hadolint, `composer validate --strict`, `composer audit`, phpcs, phpstan; `tests` runs PHPUnit on 8.4 and 8.5 with highest dependencies, 8.4 with lowest, and 8.5 with locked. `composer.lock` is committed and is what the Docker image installs; code must also work at the lower bounds in `composer.json`.
+CI (`.github/workflows/ci.yml`): `qa` on PHP 8.5 with highest dependencies runs zizmor, `composer validate --strict`, `composer audit`, phpcs, phpstan; `tests` runs PHPUnit on 8.4 and 8.5 with highest dependencies, 8.4 with lowest, and 8.5 with locked. `composer.lock` is committed; code must also work at the lower bounds in `composer.json`.
 
 ## Conventions
 
@@ -54,10 +54,8 @@ Two commands in `app/Commands/`, auto-discovered through `config/commands.php`:
 
 **Distribution:**
 
-- Packagist. `.gitattributes` `export-ignore` keeps tests, tooling config, `.tools`, `Makefile`, `CLAUDE.md`, and `Dockerfile` out of the dist archive.
-- Docker (`Dockerfile`): a `php:8.5` CLI Alpine image pinned to a patch release, with gd and `memory_limit=-1`, `composer install --no-dev` from the lock through a bind-mounted Composer binary, user `typesetter` (uid 1000), workdir `/runtime`, entrypoint `php /app/typesetter`. The `VERSION` build arg becomes `COMPOSER_ROOT_VERSION`, which is what `--version` reports.
-- `.github/workflows/docker.yml` builds amd64 and arm64 to `ghcr.io/typesetterio/typesetter-cli` with a provenance attestation. A pushed semver tag publishes `<version>`, `<major>.<minor>`, `latest`, and `sha-<short>` with `VERSION` set to the tag; a manual dispatch from a branch publishes `sha-<short>` with `VERSION` `dev-<branch>`.
-- Dependabot updates Composer, GitHub Actions, Docker, and the `.tools/compose.yaml` images weekly, grouped. Dependency updates have a 3 day cooldown, set in `config.policy.cooldown.period` in `composer.json`, `default-days` in `.github/dependabot.yml`, and `days` in `.github/zizmor.yml`. A change to one means changing all three. Actions are pinned to commit SHAs.
+- Packagist. `.gitattributes` `export-ignore` keeps tests, tooling config, `.tools`, `Makefile`, and `CLAUDE.md` out of the dist archive.
+- Dependabot updates Composer, GitHub Actions, and the `.tools/compose.yaml` image weekly, grouped. Dependency updates have a 3 day cooldown, set in `config.policy.cooldown.period` in `composer.json`, `default-days` in `.github/dependabot.yml`, and `days` in `.github/zizmor.yml`. A change to one means changing all three. Actions are pinned to commit SHAs.
 
 ## Tests
 
@@ -74,5 +72,5 @@ A book's `config.php` is `require`d and passed straight to `../typesetter/src/Co
 - `stubs/theme.html` and the stub chapters: the theme file name `theme.html` and the hooks the library emits (`.chapter-beginning`, `.credits-box`, `pre`, `hl-*`).
 - `GenerateCommand::registerListeners()`: one listener per class in `../typesetter/src/Events/`. `testSuccessDefaultValues` asserts the progress lines.
 - `GenerateCommand` catches `Typesetterio\Typesetter\Exceptions\InvalidConfigException`; `testFailsOnInvalidConfig` asserts the library's `Unknown config key(s)` message.
-- `README.md` and `../typesetter.io/docs.html`: install command, `init` output, `--config` and `--output`, the Docker command and uid.
+- `README.md` and `../typesetter.io/docs.html`: install command, `init` output, `--config` and `--output`.
 - `composer.json` requires `typesetterio/typesetter` `^1.0`; the lock has 1.0.0.

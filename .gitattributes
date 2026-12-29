@@ -10,6 +10,4 @@
 /phpstan.neon       export-ignore
 /phpunit.xml        export-ignore
 /.editorconfig      export-ignore
-/Dockerfile         export-ignore
-/.dockerignore      export-ignore
 /CLAUDE.md          export-ignore

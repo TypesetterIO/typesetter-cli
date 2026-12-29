@@ -9,13 +9,3 @@ services:
     environment:
       # Turns on the online audits when the caller sets it.
       - GH_TOKEN
-
-  hadolint:
-    image: hadolint/hadolint:v2.17.0
-    # The image sets no entrypoint.
-    entrypoint: /bin/hadolint
-    # A one-off run needs no project network.
-    network_mode: bridge
-    working_dir: /src
-    volumes:
-      - ..:/src

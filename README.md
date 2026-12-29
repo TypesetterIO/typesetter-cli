@@ -42,12 +42,6 @@ Generate the PDF:
 
 Both paths are relative to the working directory.
 
-### Docker
-
-`docker run --rm -v "$PWD":/runtime ghcr.io/typesetterio/typesetter-cli generate`
-
-The container runs as uid 1000. On Linux, to use a different user: `--user "$(id -u):$(id -g)"`.
-
 To learn more, please check out the [documentation](https://typesetter.io). This details configuration, customization, themes and cover generation, observers, listeners and more.
 
 ## Development
@@ -58,7 +52,7 @@ Run `make` to list the available targets.
 
 ```sh
 make install       # install dependencies
-make ci            # every check: lint-github, lint-docker, lint-composer, code style, PHPStan, tests
+make ci            # every check: lint-github, lint-composer, code style, PHPStan, tests
 make lint-fix      # apply the PHP code style fixes
 make test-php tests/Feature
 make test-php ARGS="tests/Feature --filter=testSuccessDefaultValues"
@@ -69,8 +63,6 @@ Passing arguments to `test-php`:
 1. No flags: type the words as they are. `make test-php tests/Feature`
 2. Any flag: put every argument in `ARGS="..."`. A word containing `=` or `$` and a value containing spaces go in `ARGS` too, with single quotes around the value that has the spaces. `make test-php ARGS="tests/Feature --filter=testSuccessDefaultValues"`
 3. A command run often gets its own target: `make coverage`.
-
-`docker build -t typesetter-cli .` builds the Docker image.
 
 ## Changelog
 

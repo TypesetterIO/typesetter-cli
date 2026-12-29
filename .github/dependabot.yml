@@ -35,20 +35,3 @@ updates:
       docker-compose:
         patterns:
           - "*"
-
-  - package-ecosystem: docker
-    directory: /
-    schedule:
-      interval: weekly
-    cooldown:
-      default-days: 3
-    groups:
-      docker:
-        patterns:
-          - "*"
-    # PHP minor and major versions are upgraded by hand.
-    ignore:
-      - dependency-name: "php"
-        update-types:
-          - "version-update:semver-minor"
-          - "version-update:semver-major"

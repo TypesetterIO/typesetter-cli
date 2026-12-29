@@ -77,19 +77,15 @@ install: ## Install the Composer dependencies
 ##@ Checks
 
 .PHONY: ci
-ci: lint-github lint-docker lint-composer ## Every check: lint-github, lint-docker, lint-composer, composer ci (phpcs, phpstan, test), in order
+ci: lint-github lint-composer ## Every check: lint-github, lint-composer, composer ci (phpcs, phpstan, test), in order
 	$(COMPOSER) ci
 
 .PHONY: lint
-lint: lint-github lint-docker lint-composer lint-php ## Every lint check, changing no files
+lint: lint-github lint-composer lint-php ## Every lint check, changing no files
 
 .PHONY: lint-github
 lint-github: ## Audit the GitHub Actions workflows and Dependabot config
 	docker compose --progress quiet -f .tools/compose.yaml run --rm zizmor --quiet .
-
-.PHONY: lint-docker
-lint-docker: ## Lint the Dockerfile
-	docker compose --progress quiet -f .tools/compose.yaml run --rm hadolint --no-color Dockerfile
 
 .PHONY: lint-composer
 lint-composer: ## Validate composer.json and audit the dependencies (needs a network)

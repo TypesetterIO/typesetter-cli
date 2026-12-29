@@ -31,9 +31,6 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
 
-      - name: Hadolint
-        run: docker compose --progress quiet -f .tools/compose.yaml run --rm hadolint --no-color Dockerfile
-
       - name: Setup PHP 8.5
         uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
         with:
